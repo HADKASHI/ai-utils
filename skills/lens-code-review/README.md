@@ -1,12 +1,13 @@
 # lens-code-review
 
-A code review that fans out into independent lenses. Each lens is one question about
-the code (does it do what was asked, do the types tell the truth, does every effect
-clean up), answered by a fresh subagent that sees only:
+A code review that fans out into lenses. Each lens is one question about the code
+(does it do what was asked, do the types tell the truth, does every effect clean up).
+Lenses are grouped (bug-guarding core lenses, style core lenses, one group per stack
+pack) and each group is answered by a fresh subagent that sees only:
 
 - the **requirement**: what the change should do, in your words;
 - the **diff**;
-- its **own lens**.
+- its **lenses**.
 
 It never sees commit messages, PR descriptions, the conversation or other lenses'
 results, so it judges the code without the author's reasoning.
@@ -35,7 +36,9 @@ safety, simplicity, existing-helpers.
 | dotnet | async-threading, resource-lifetime, assembly-dependencies, idioms |
 | npm | package-dependencies |
 
-Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
+Grouping keeps a typical review to about 5 subagents; ask for "full fan-out" to get one
+subagent per lens. Subagents start staggered (one first, then the rest) so they can
+share the prompt cache. Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
 `lens-reviewer`. Lenses with a strict bias may use a lighter model to save cost.
 
 A lens runs unless it plainly can't apply. A lens with nothing to inspect reports

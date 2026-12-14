@@ -7,6 +7,8 @@ of the fan-out.
 A lens is **permissive** or **strict** according to the first word of its **Bias** line.
 
 ## 1. Validate
+- Each group subagent returns a JSON array of lens reports; split it into one report per
+  lens. A lens missing from the array counts as a failed report for that lens.
 - A report that is not valid JSON, has no `checked`, or has findings missing a required
   field: re-run that lens once. If it fails again, record it as `failed` in `run.json`.
 - Drop findings with no concrete `claim`, `why` or `suggestion`.

@@ -4,8 +4,8 @@ description: >
   Fan-out code review with clean-context lens subagents. Use when asked to review a
   diff, PR, branch, commit or working-tree changes. The main agent detects the stacks
   in the diff, picks core lenses plus stack-pack lenses (TypeScript, React, .NET, npm),
-  and spawns one fresh subagent per lens that sees only the requirement, the diff and
-  its own lens. Findings are merged, ranked and filtered; the top 10 are shown and every
+  and spawns a few fresh subagents (one per group of lenses) that see only the
+  requirement, the diff and their lenses. Findings are merged, ranked and filtered; the top 10 are shown and every
   finding, with the reason its lens flagged it, is saved so nothing is regenerated.
 license: MIT
 ---
@@ -46,7 +46,7 @@ why the author wrote it that way. It receives exactly:
 1. **The requirement**: the problem the change should solve, in the user's own words or
    copied verbatim from the issue/ticket they point to. Never your paraphrase.
 2. **The diff**, as a file path.
-3. **Its own lens file**, pasted in full.
+3. **Its lens files** (one group of lenses), pasted in full.
 4. The repo root, for bounded read-only reads of the current code.
 
 It never receives, and is told never to look for:
@@ -85,37 +85,55 @@ reports `no-requirement`.
 Read each `packs/<stack>/pack.md` and apply its activation rule to the changed file
 paths and manifests. Activate every pack whose rule matches.
 
-### 4. Select lenses
+### 4. Select lenses and group them
 Candidates: all core lenses plus every lens of every active pack.
 Skip a lens **only when it plainly cannot apply** (its pack is inactive, or the diff
 contains nothing of the kind the lens's "Applies when" describes, for example only
-markdown changed). When in doubt, run it: the lens itself reports `not-applicable` if it
-finds nothing to inspect. There is no cap on the number of lenses. If your environment
-limits parallel subagents, run them in batches.
+markdown changed). When in doubt, keep it: the lens reports `not-applicable` if it finds
+nothing to inspect. There is no cap on the number of lenses.
 
-Record the selected and skipped lenses (with a one-line reason for each skip) in
-`.lens-review/<run-id>/run.json`.
+Then put the selected lenses into **groups**. Each group is reviewed by one subagent:
+
+| Group | Lenses |
+|-------|--------|
+| `core-guard` | `spec-intent`, `visibility`, `safety` |
+| `core-style` | `naming`, `locality`, `changeability`, `simplicity`, `existing-helpers` |
+| `<pack>` | every selected lens of that pack, one group per active pack |
+
+Why groups: most of a subagent's cost is the fixed context every subagent starts with
+(its system prompt and tool definitions, often 30-50k tokens), not the review. One
+subagent per lens pays it once per lens. Groups keep the rule that matters most, no
+reviewer sees the author's reasoning, and cut the number of subagents to a handful.
+Lenses inside one group can influence each other; that is the trade-off.
+
+**Full fan-out** (one subagent per lens) only when the user asks for it, for example
+"review with full fan-out" or "independent lenses". Then every group has one lens.
+
+Record the selected and skipped lenses (with a one-line reason for each skip) and the
+groups in `.lens-review/<run-id>/run.json`.
 
 ### 5. Fan out
-For each selected lens, spawn a fresh subagent with the prompt below, filled in and
-nothing added.
+For each group, spawn a fresh subagent with the prompt below, filled in and nothing
+added.
 
-**Keep each subagent cheap.** Most of a subagent's cost is the fixed overhead of
-starting it (its system prompt and tool definitions), not the review, and it is paid
-once per lens:
+**Keep each subagent cheap:**
+- **Staggered start.** Spawn the first group's subagent alone and wait until it has
+  returned, then spawn all the others at once. Every subagent starts with the same
+  large fixed context; when one has already run, the others can usually read it from the
+  prompt cache at a fraction of the price instead of each paying to write it.
 - **Agent type:** use the most minimal agent your environment offers that can read and
   search files, with no write, web or other tools. In Claude Code with the `ai-utils`
   plugin installed, use its `lens-reviewer` agent; otherwise use a general-purpose
   agent. Never a fork.
-- **Model:** a lens whose **Bias** line starts with "strict" (naming, simplicity,
-  idioms and the like) may run on a lighter, cheaper model (in Claude Code: `sonnet`).
-  Every other lens runs on the strongest model available, because a miss there ships a
-  bug.
+- **Model:** a group whose lenses all have a **Bias** line starting with "strict" (in
+  the default grouping, `core-style`) may run on a lighter, cheaper model (in Claude
+  Code: `sonnet`). Every other group runs on the strongest model available, because a
+  miss there ships a bug.
 
 ````
-You are reviewing a code change through exactly one lens. Judge the code as it is,
-against the requirement. You do not know why the author made these choices, and you
-must not try to find out.
+You are reviewing a code change through the lenses below, one at a time. Judge the code
+as it is, against the requirement. You do not know why the author made these choices,
+and you must not try to find out.
 
 ## Requirement
 <requirement verbatim, or: "No requirement was given.">
@@ -124,22 +142,25 @@ must not try to find out.
 The diff is at: <absolute path to diff.patch>
 The repository (current state) is at: <repo root>
 You may read files in the repository to understand the changed code. Read only; at most
-<N> file reads unless your lens says otherwise. Do NOT run git log, git blame or git show
-on commits, and do NOT read PR descriptions, PR comments or anything under .lens-review/
-other than the diff file above.
+<N> file reads in total unless a lens says otherwise. Do NOT run git log, git blame or
+git show on commits, and do NOT read PR descriptions, PR comments or anything under
+.lens-review/ other than the diff file above.
 
-## Your lens
-<full text of the lens file>
+## Your lenses
+Apply each lens separately, as if it were the only one: its own axis, its own severity
+rules, its own cap. A problem may appear under more than one lens only when each lens
+names a different harm.
+
+<for each lens in the group: the full text of the lens file>
 
 ## Output
 <full text of the "Lens report" and "Finding" sections of schema.md>
-Report a problem only when your lens's axis is what makes it harmful. If its harm is
-mainly another concern (a missing requirement, a crash, a style issue) and your axis adds
-nothing different, leave it: other reviewers cover other concerns.
-Return only the JSON lens report. No prose before or after it.
+Report a problem under a lens only when that lens's axis is what makes it harmful.
+Return only a JSON array with one lens report per lens above, in the same order. No
+prose before or after it.
 ````
 
-Use N = 20 unless the lens file sets its own budget.
+Use N = 20 plus 10 per extra lens in the group, plus any lens's own budget.
 
 ### 6. Aggregate and save
 Follow `aggregation.md`: validate, merge, rank, filter, then write `lenses/<lens>.json`,
@@ -167,6 +188,6 @@ Answer from the run folder:
 - Review and suggest only. Code changes happen only on an explicit "fix", unstaged.
 
 ## If you cannot spawn subagents
-Run the lenses yourself, one after another, following each lens file, and before each
-lens set aside your conclusions from the previous ones. Add to `run.json` and to the top
+Review each group yourself, one after another, following each lens file, and before
+each lens set aside your conclusions from the previous ones. Add to `run.json` and to the top
 of `report.md`: "Lenses ran sequentially in one context; results are not independent."
