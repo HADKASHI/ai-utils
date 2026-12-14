@@ -37,8 +37,8 @@ safety, simplicity, existing-helpers.
 | npm | package-dependencies |
 
 Grouping keeps a typical review to about 5 subagents; ask for "full fan-out" to get one
-subagent per lens. Subagents start staggered (one first, then the rest) so they can
-share the prompt cache. Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
+subagent per lens (about 3–4× the tokens: each subagent carries a fixed ~50k tokens of
+environment context). Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
 `lens-reviewer`. Lenses with a strict bias may use a lighter model to save cost.
 
 A lens runs unless it plainly can't apply. A lens with nothing to inspect reports

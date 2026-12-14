@@ -117,10 +117,11 @@ For each group, spawn a fresh subagent with the prompt below, filled in and noth
 added.
 
 **Keep each subagent cheap:**
-- **Staggered start.** Spawn the first group's subagent alone and wait until it has
-  returned, then spawn all the others at once. Every subagent starts with the same
-  large fixed context; when one has already run, the others can usually read it from the
-  prompt cache at a fraction of the price instead of each paying to write it.
+- **Launch all groups at once**, in parallel. (Staggering them to share a prompt cache
+  was measured and gave no cache hits: each subagent's prefix is cached separately.)
+- **Fewer subagents is the main saving.** Each subagent costs a fixed ~50k tokens of
+  environment context before it reads the diff, so the grouping above matters far more
+  than the prompt or the diff size.
 - **Agent type:** use the most minimal agent your environment offers that can read and
   search files, with no write, web or other tools. In Claude Code with the `ai-utils`
   plugin installed, use its `lens-reviewer` agent; otherwise use a general-purpose
