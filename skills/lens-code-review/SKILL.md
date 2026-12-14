@@ -4,7 +4,7 @@ description: >
   Fan-out code review with clean-context lens subagents. Use when asked to review a
   diff, PR, branch, commit or working-tree changes. The main agent detects the stacks
   in the diff, picks core lenses plus stack-pack lenses (TypeScript, React, .NET, npm),
-  and spawns a few fresh subagents (one per group of lenses) that see only the
+  and spawns five fresh subagents (one per group of lenses) that see only the
   requirement, the diff and their lenses. Findings are merged, ranked and filtered; the top 10 are shown and every
   finding, with the reason its lens flagged it, is saved so nothing is regenerated.
 license: MIT
@@ -92,7 +92,8 @@ contains nothing of the kind the lens's "Applies when" describes, for example on
 markdown changed). When in doubt, keep it: the lens reports `not-applicable` if it finds
 nothing to inspect. There is no cap on the number of lenses.
 
-Then put the selected lenses into **groups**. Each group is reviewed by one subagent:
+Then put the selected lenses into **exactly 5 groups**, whatever the diff. Each group is
+reviewed by one subagent. Start from the family groups:
 
 | Group | Lenses |
 |-------|--------|
@@ -100,10 +101,30 @@ Then put the selected lenses into **groups**. Each group is reviewed by one suba
 | `core-style` | `naming`, `locality`, `changeability`, `simplicity`, `existing-helpers` |
 | `<pack>` | every selected lens of that pack, one group per active pack |
 
+Then reach 5:
+- **Fewer than 5 groups:** split the group with the most lenses into two halves, in the
+  order the table and the pack list them (first half gets the extra lens). On a tie,
+  split a group that is not all-strict first (`core-guard` before `core-style`). Repeat
+  until there are 5. Name the halves `<group>-a`, `<group>-b`.
+- **More than 5 groups:** merge the two pack groups with the fewest lenses into one
+  (`<pack>+<pack>`); on a tie, take the one whose name comes later alphabetically. Never
+  merge a core group. Repeat until there are 5.
+- **Fewer than 5 lenses selected in total:** one lens per group; that is the only case
+  with fewer than 5 subagents.
+
+Examples:
+- Core only (no pack active): `spec-intent, visibility` | `safety` | `naming, locality` |
+  `changeability` | `simplicity, existing-helpers`.
+- TypeScript only: `core-guard` | `core-style-a` | `core-style-b` |
+  `typescript-a` (type-soundness, async-lifecycle) | `typescript-b` (module-boundaries, idioms).
+- TypeScript + React + npm: `core-guard` | `core-style` | `typescript` | `react` | `npm`.
+- TypeScript + React + npm + dotnet: `core-guard` | `core-style` | `react` | `dotnet` |
+  `npm+typescript`.
+
 Why groups: most of a subagent's cost is the fixed context every subagent starts with
 (its system prompt and tool definitions, often 30-50k tokens), not the review. One
 subagent per lens pays it once per lens. Groups keep the rule that matters most, no
-reviewer sees the author's reasoning, and cut the number of subagents to a handful.
+reviewer sees the author's reasoning, and fix the number of subagents at 5, so every review costs about the same.
 Lenses inside one group can influence each other; that is the trade-off.
 
 **Full fan-out** (one subagent per lens) only when the user asks for it, for example
@@ -126,8 +147,8 @@ added.
   search files, with no write, web or other tools. In Claude Code with the `ai-utils`
   plugin installed, use its `lens-reviewer` agent; otherwise use a general-purpose
   agent. Never a fork.
-- **Model:** a group whose lenses all have a **Bias** line starting with "strict" (in
-  the default grouping, `core-style`) may run on a lighter, cheaper model (in Claude
+- **Model:** a group whose lenses all have a **Bias** line starting with "strict" (for
+  example `core-style` or its halves) may run on a lighter, cheaper model (in Claude
   Code: `sonnet`). Every other group runs on the strongest model available, because a
   miss there ships a bug.
 
