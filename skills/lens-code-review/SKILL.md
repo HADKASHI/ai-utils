@@ -97,8 +97,20 @@ Record the selected and skipped lenses (with a one-line reason for each skip) in
 `.lens-review/<run-id>/run.json`.
 
 ### 5. Fan out
-For each selected lens, spawn a fresh subagent with this prompt, filled in and nothing
-added:
+For each selected lens, spawn a fresh subagent with the prompt below, filled in and
+nothing added.
+
+**Keep each subagent cheap.** Most of a subagent's cost is the fixed overhead of
+starting it (its system prompt and tool definitions), not the review, and it is paid
+once per lens:
+- **Agent type:** use the most minimal agent your environment offers that can read and
+  search files, with no write, web or other tools. In Claude Code with the `ai-utils`
+  plugin installed, use its `lens-reviewer` agent; otherwise use a general-purpose
+  agent. Never a fork.
+- **Model:** a lens whose **Bias** line starts with "strict" (naming, simplicity,
+  idioms and the like) may run on a lighter, cheaper model (in Claude Code: `sonnet`).
+  Every other lens runs on the strongest model available, because a miss there ships a
+  bug.
 
 ````
 You are reviewing a code change through exactly one lens. Judge the code as it is,
@@ -113,13 +125,17 @@ The diff is at: <absolute path to diff.patch>
 The repository (current state) is at: <repo root>
 You may read files in the repository to understand the changed code. Read only; at most
 <N> file reads unless your lens says otherwise. Do NOT run git log, git blame or git show
-on commits, and do NOT read PR descriptions, PR comments or anything under .lens-review/.
+on commits, and do NOT read PR descriptions, PR comments or anything under .lens-review/
+other than the diff file above.
 
 ## Your lens
 <full text of the lens file>
 
 ## Output
 <full text of the "Lens report" and "Finding" sections of schema.md>
+Report a problem only when your lens's axis is what makes it harmful. If its harm is
+mainly another concern (a missing requirement, a crash, a style issue) and your axis adds
+nothing different, leave it: other reviewers cover other concerns.
 Return only the JSON lens report. No prose before or after it.
 ````
 

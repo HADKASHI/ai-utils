@@ -14,7 +14,9 @@ Applies when:    what must be in the diff for this lens to have anything to insp
 Signals:         directions to probe (where violations tend to hide), not patterns
 Not this lens:   concerns owned by other lenses, so lenses don't repeat each other
 Severity:        what makes a finding must_fix / consider / question / nit here
-Bias:            permissive (a miss ships a bug) or strict (a false positive is noise)
+Bias:            starts with "permissive" (a miss ships a bug: runs on the strongest
+                 model, its must_fix always counts) or "strict" (a false positive is
+                 noise: may run on a lighter model, higher confidence floor)
 Budget:          optional: read limits if they differ from the default
 Cap:             maximum findings
 ```

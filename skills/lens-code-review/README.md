@@ -35,6 +35,9 @@ safety, simplicity, existing-helpers.
 | dotnet | async-threading, resource-lifetime, assembly-dependencies, idioms |
 | npm | package-dependencies |
 
+Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
+`lens-reviewer`. Lenses with a strict bias may use a lighter model to save cost.
+
 A lens runs unless it plainly can't apply. A lens with nothing to inspect reports
 `not-applicable` with a one-line reason, so you can see what was checked.
 

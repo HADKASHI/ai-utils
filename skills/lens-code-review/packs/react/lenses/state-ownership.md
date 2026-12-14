@@ -23,6 +23,6 @@ between components.
 
 **Severity:** `must_fix` when copies can already disagree visibly; `consider` otherwise.
 
-**Bias:** strict about placement opinions; permissive about duplicated sources of truth.
+**Bias:** permissive about duplicated sources of truth; strict about placement opinions.
 
 **Cap:** 5
