@@ -1,0 +1,11 @@
+{
+  "name": "ai-utils",
+  "owner": { "name": "HADKASHI" },
+  "plugins": [
+    {
+      "name": "ai-utils",
+      "source": "./",
+      "description": "AI utilities: skills and prompts for coding agents. Includes lens-code-review."
+    }
+  ]
+}

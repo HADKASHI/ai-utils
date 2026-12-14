@@ -1,0 +1,8 @@
+{
+  "name": "ai-utils",
+  "version": "0.1.0",
+  "description": "AI utilities: skills and prompts for coding agents. Includes lens-code-review, a fan-out clean-context code review.",
+  "author": { "name": "HADKASHI" },
+  "repository": "https://github.com/HADKASHI/ai-utils",
+  "license": "MIT"
+}
