@@ -127,8 +127,27 @@ subagent per lens pays it once per lens. Groups keep the rule that matters most,
 reviewer sees the author's reasoning, and fix the number of subagents at 5, so every review costs about the same.
 Lenses inside one group can influence each other; that is the trade-off.
 
-**Full fan-out** (one subagent per lens) only when the user asks for it, for example
-"review with full fan-out" or "independent lenses". Then every group has one lens.
+#### Review modes
+The 5-group review above is the **default**. Switch mode only when the user explicitly
+asks for it, and write the mode and its effect at the top of `report.md` and in `run.json`.
+
+- **Max lenses** ("max lenses", "full fan-out", "one subagent per lens", "independent
+  lenses"): every selected lens gets its own subagent, no grouping. Most independent,
+  about 3-4× the tokens of the default. Tell the user the subagent count before spawning.
+- **Focus** ("focus on security", "only the react pack", "just accessibility and
+  naming", "skip style"): run only the lenses the user named, or drop the ones they
+  excluded. Map their words to lenses by each lens's **Axis**: a pack name means all its
+  lenses, `core` means the 8 core lenses, `guard` means `core-guard`, `style` means
+  `core-style`. A named pack runs even if its activation rule did not match. If a word
+  matches no lens (for example "performance"), say so before starting and do not invent
+  a lens for it. `spec-intent` stays in unless the user excluded it or named an explicit
+  "only" list without it, because it is the lens that checks the requirement.
+  Then group the focused lenses with the same rules: at most 5 subagents, one lens each
+  when there are 5 or fewer lenses.
+- Modes combine: "max lenses on the react pack" runs one subagent per React lens.
+
+List the lenses a focus left out under "Not run (focus)" in `report.md`, so a reader
+knows the review was partial. Never present a focused review as a full one.
 
 Record the selected and skipped lenses (with a one-line reason for each skip) and the
 groups in `.lens-review/<run-id>/run.json`.

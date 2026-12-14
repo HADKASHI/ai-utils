@@ -22,7 +22,9 @@ Review my changes using the lens-code-review skill from HADKASHI's ai-utils repo
 The requirement: <what the change should do>
 ```
 
-The agent reads this README, opens the skill's `SKILL.md` and follows it.
+The agent reads this README, opens the skill's `SKILL.md` and follows it. Add
+"max lenses" for one subagent per lens, or "focus on <aspect or pack>" to run only part
+of the review (see the skill's README).
 
 ### Copy one skill into your repo (Claude Code)
 Run from your repo root:

@@ -37,7 +37,7 @@ safety, simplicity, existing-helpers.
 | npm | package-dependencies |
 
 Every review runs exactly 5 subagents: lens families stay together, and the largest group
-is split (or the smallest pack groups merged) to reach 5. Ask for "full fan-out" to get one
+is split (or the smallest pack groups merged) to reach 5. Ask for "max lenses" to get one
 subagent per lens (about 3–4× the tokens: each subagent carries a fixed ~50k tokens of
 environment context). Lens subagents run on a minimal read-only agent: the `ai-utils` plugin ships one,
 `lens-reviewer`. Lenses with a strict bias may use a lighter model to save cost.
@@ -57,6 +57,16 @@ To install it in your repo (Claude Code), from the repo root:
 
 ```bash
 mkdir -p .claude/skills && curl -sL https://codeload.github.com/HADKASHI/ai-utils/tar.gz/main | tar -xz -C .claude/skills --strip-components=2 ai-utils-main/skills/lens-code-review
+```
+
+**Options** (default: all applicable lenses, in 5 subagents):
+- `max lenses`: one subagent per lens. Most independent, about 3–4× the tokens.
+- `focus on <aspect or pack>`: only those lenses, e.g. "focus on security",
+  "only the react pack", "just accessibility and naming", "skip style".
+
+```
+Review my changes using the lens-code-review skill from HADKASHI's ai-utils repo on GitHub.
+Focus on the react pack. The requirement: <what the change should do>
 ```
 
 See the [repo README](../../README.md) for the plugin install and other agents.
