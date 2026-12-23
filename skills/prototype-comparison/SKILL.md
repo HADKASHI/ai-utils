@@ -1,5 +1,5 @@
 ---
-name: compare-prototypes
+name: prototype-comparison
 description: >
   Build several clickable prototypes of a feature, screen or layout, on one page the user
   can switch between, so they can choose before the real thing is built. Use when the user
@@ -10,7 +10,7 @@ description: >
 license: MIT
 ---
 
-# Compare prototypes
+# Prototype comparison
 
 Let the user choose a design by trying it. Build a few throwaway prototypes (three unless
 they say otherwise), put them on one page, recommend one, and wait for their choice before

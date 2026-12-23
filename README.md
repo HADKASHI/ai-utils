@@ -11,7 +11,7 @@ Skills and other utilities for coding agents.
 | Name | What it does | Entry file |
 |------|--------------|------------|
 | lens-code-review | Fan-out code review. One clean-context subagent per review lens (core lenses plus TypeScript, React, .NET and npm packs), each seeing only the requirement and the diff. Shows the top 10 findings, each with its reason, and saves all of them. | [`skills/lens-code-review/SKILL.md`](skills/lens-code-review/SKILL.md) |
-| compare-prototypes | Shows a feature or layout as three (or any number of) clickable prototypes on one page, each built by its own subagent, so you can choose before the real thing is built. | [`skills/compare-prototypes/SKILL.md`](skills/compare-prototypes/SKILL.md) |
+| prototype-comparison | Shows a feature or layout as three (or any number of) clickable prototypes on one page, each built by its own subagent, so you can choose before the real thing is built. | [`skills/prototype-comparison/SKILL.md`](skills/prototype-comparison/SKILL.md) |
 
 ## Using a skill
 The examples below use `lens-code-review`; for another skill, put its name in its place.
@@ -59,7 +59,7 @@ Copy the skill folder anywhere in your repo with the same `curl` command (change
 
 ```
 For code reviews, follow skills/lens-code-review/SKILL.md (adjust the path).
-To choose between designs, follow skills/compare-prototypes/SKILL.md (adjust the path).
+To choose between designs, follow skills/prototype-comparison/SKILL.md (adjust the path).
 ```
 
 ## License

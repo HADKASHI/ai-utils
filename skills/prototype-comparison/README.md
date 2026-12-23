@@ -1,4 +1,4 @@
-# compare-prototypes
+# prototype-comparison
 
 See a feature or layout several ways before it is built. Your agent makes three clickable
 prototypes (or as many as you ask for), puts them on one page, recommends one, and waits
@@ -23,14 +23,14 @@ settle, such as which library to use.
 Without installing anything, tell your agent:
 
 ```
-Use the compare-prototypes skill from HADKASHI's ai-utils repo on GitHub.
+Use the prototype-comparison skill from HADKASHI's ai-utils repo on GitHub.
 I want to choose between three designs for <feature or screen>.
 ```
 
 To install it in your repo (Claude Code), from the repo root:
 
 ```bash
-mkdir -p .claude/skills && curl -sL https://codeload.github.com/HADKASHI/ai-utils/tar.gz/main | tar -xz -C .claude/skills --strip-components=2 ai-utils-main/skills/compare-prototypes
+mkdir -p .claude/skills && curl -sL https://codeload.github.com/HADKASHI/ai-utils/tar.gz/main | tar -xz -C .claude/skills --strip-components=2 ai-utils-main/skills/prototype-comparison
 ```
 
 See the [repo README](../../README.md) for the plugin install and other agents.
