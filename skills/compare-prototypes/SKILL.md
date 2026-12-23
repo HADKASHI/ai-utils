@@ -51,8 +51,9 @@ Test: describe each in one sentence without naming a color or a label. If two se
 could be swapped, replace one.
 
 ### 3. Set up the shared folder
-Create a work folder outside the product's source and copy the contents of `kit/` into it.
-Then write:
+Create a work folder outside the product's repository, in a temporary or scratch location, so
+nothing here gets committed with the product. Copy the contents of `kit/` into it. Then
+write:
 
 - `config.js`: the variants, the situations, any switches, and the sizes. **Situations** are
   3 to 5 moments of use that strain a layout: empty, typical, crowded, something wrong,

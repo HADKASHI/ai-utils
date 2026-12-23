@@ -28,13 +28,20 @@ in the code (a loan lasts 7 days; it can be extended once unless someone is wait
 1. **Existing page:** "Volunteers miss late loans, and I want extending to be possible.
    Show me three prototypes I can click through and I'll choose. Don't publish."
 2. **Mixing:** in the same session, "A, but with C's search box."
+3. **An unclear rule:** "I want a time limit on popular tools, with a countdown on the loans
+   page. Create three prototypes and I'll choose." Whether a new limit applies to a tool
+   that is already out should become a switch.
+4. **No app yet, two live screens:** "I run a repair cafe. A helper calls the next number
+   and a wall screen shows it. Show me 2 versions, desk and wall together." Calling a
+   number on the desk should change the wall.
 
 Look for: concepts that differ in structure; one subagent and one file each; no early
 results; the app's code unchanged until the choice; a recommendation, then a stop; the
 choice rebuilt in the app's own code.
 
-Last result: 1 and 2 did all of this. They ran on an earlier draft of the skill, before
-the changes below.
+Last result: all four did this. 1, 2 and 4 started on earlier drafts, before the changes
+below; 3 ran with everything but the last of them. The prototypes from 1 and 4 also pass
+the current checker, and the desk and wall stay linked in it.
 
 ## 3. Does the page work where it is shown?
 Open `compare.html` in the real host, or an emulator of it, as well as with `check.js`.
@@ -49,3 +56,4 @@ Open `compare.html` in the real host, or an emulator of it, as well as with `che
   first; all variants share one style sheet.
 - The description now names designs and pages, so that "a few options" for code or data
   does not start the skill.
+- One run put its work folder inside the project. The skill now says to keep it outside.
