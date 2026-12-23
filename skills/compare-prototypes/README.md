@@ -4,16 +4,9 @@ See a feature or layout several ways before it is built. Your agent makes three 
 prototypes (or as many as you ask for), puts them on one page, recommends one, and waits
 for you to choose. Only then does it change your product's code.
 
-## What you get
-One page with a bar on top to switch between:
-- **variants**: three different structures, not three color schemes;
-- **situations**: an ordinary day, an empty page, a crowded one, something gone wrong;
-- **open questions**: if your request could be meant two ways, you can try both;
-- **screens**: phone, desktop, or the size of your window.
-
-All variants share the same sample data and rules, so the comparison is fair. Each is
-built by its own subagent, which keeps your conversation short. The page is private where
-your agent can publish one; otherwise you get a single file to open in a browser.
+You get one page where you can switch between the designs, situations (such as empty or
+crowded) and screen sizes. Each design is built by its own subagent, which keeps your
+conversation short.
 
 ## Use it
 
@@ -41,9 +34,3 @@ mkdir -p .claude/skills && curl -sL https://codeload.github.com/HADKASHI/ai-util
 ```
 
 See the [repo README](../../README.md) for the plugin install and other agents.
-Checking the page automatically needs Node and Playwright; without them the skill still
-works, and your agent says that the page wasn't tested.
-
-## Tests
-[`tests.md`](tests.md) has the prompts and the sample task used to test the skill, with
-what was seen. Run them again after changing it.
